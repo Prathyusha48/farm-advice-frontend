@@ -137,7 +137,14 @@ List<Widget> details(
       tag(human ? Icons.person : Icons.auto_awesome, human ? s.expert : s.ai),
       if (reply == null)
         Text(
-          q.live
+          q.live && !human
+              ? (q.ai == Ai.processing || q.ai == Ai.queued
+                    ? s.preparing
+                    : q.review == Review.resolved ||
+                          q.review == Review.responded
+                    ? s.noFirstAdvice
+                    : s.withheld)
+              : q.live
               ? s.review
               : expert
               ? s.escalated
@@ -148,9 +155,15 @@ List<Widget> details(
           Text(s.sample, style: const TextStyle(fontWeight: FontWeight.bold))
         else
           Text(languages[reply['response_language']] ?? ''),
+        if (q.live) Text(date(reply['created_at'], s.localeName)),
         Text(reply['response_text'] as String),
+        if (q.live && human) ...[
+          tag(Icons.verified, s.verified),
+          if (q.replies.any((r) => r['response_type'] == 'AI'))
+            Text(s.precedence),
+        ],
       ],
-      if (!human) ...[
+      if (!human && (reply != null || !q.live)) ...[
         heading(s.sources, 16),
         if (!q.live)
           Text(s.none)
@@ -184,11 +197,12 @@ List<Widget> details(
     ]),
     if (q.live && (q.ai == Ai.queued || q.ai == Ai.processing))
       tag(Icons.hourglass_top, s.preparing),
-    if (q.replies.any((r) => r["response_type"] == "AI") ||
+    if (q.live ||
+        q.replies.any((r) => r["response_type"] == "AI") ||
         Config.mock ||
         (q.uploaded && !q.live))
       answer(false),
-    if (expert) answer(true),
+    if (expert || q.live) answer(true),
   ];
 }
 

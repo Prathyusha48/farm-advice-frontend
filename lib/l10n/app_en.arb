@@ -70,5 +70,9 @@
   "error": "Could not load local data. Please retry.",
   "done": "Sync check complete",
   "network": "Network",
-  "waiting": "Waiting to send"
+  "waiting": "Waiting to send",
+  "withheld": "Verified information is not available for your complete question. An agricultural expert will review your case.",
+  "verified": "Reviewed by an agricultural expert",
+  "precedence": "Follow the expert’s updated guidance if it differs from the first advice.",
+  "noFirstAdvice": "No AI first advice was issued. See the expert response below."
 }

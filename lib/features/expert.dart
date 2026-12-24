@@ -383,6 +383,7 @@ class _CaseEditorState extends State<CaseEditor> {
     final q = widget.q;
     final live = widget.api != null;
     final ai = q.row['ai'] as Map?;
+    final contextData = q.row['expert_context'] as Map?;
     final closed = live && q.review == Review.resolved;
     return AlertDialog(
       scrollable: true,
@@ -398,9 +399,28 @@ class _CaseEditorState extends State<CaseEditor> {
             ),
             heading(q.body, 18),
             if (live) SelectableText('Reference  ${q.id}'),
+            if (live && contextData != null) ...[
+              heading(contextData['label'], 16),
+              for (final entry in (contextData['fields'] as Map).entries)
+                SelectableText(
+                  '${entry.key.toString().replaceAll("_", " ")}  ·  ${entry.value}',
+                ),
+              if ((contextData['missing'] as List).isNotEmpty)
+                Text(
+                  'Clarify  ·  ${(contextData["missing"] as List).join(", ").replaceAll("_", " ")}',
+                ),
+              Text(
+                'Evidence  ·  ${(contextData["findings"] as List).join(", ")}',
+              ),
+              Text('Photo  ·  ${contextData["photo"]}'),
+              Text(date(contextData["generated_at"])),
+            ] else if (live && ai != null)
+              const Text('Expert context pending'),
             if (live && ai != null) ...[
-              heading('AI review', 16),
-              Text('${ai["state"]} · ${ai["safety"]} · ${ai["delivery"]}'),
+              heading('AI first advice', 16),
+              Text(
+                '${ai["state"]} · grounding ${ai["grounding"] ?? "pending"} · ${ai["safety"]} · ${ai["delivery"]}',
+              ),
               if (ai['reason'] != null) Text(ai['reason']),
               if (ai['advice'] != null) SelectableText(ai['advice']),
               for (final ref in ai['sources'])

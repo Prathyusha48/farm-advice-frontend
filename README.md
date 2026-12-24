@@ -49,3 +49,9 @@ The URL is read in `lib/app/config.dart`. Web defaults to the serving origin. Yo
 Run `flutter analyze lib test integration` and `flutter test`. The optional `flutter test integration/server_test.dart` writes a synthetic case on a running local backend and expects its development key in ignored .tools/expert-key.txt. Use a dedicated test instance.
 
 Android controls background execution. A force-stop can defer work until relaunch. Clearing app data loses the per-install device identity. The existing project includes Android and Web only. No iOS target or production signing configuration is provided. Demo data is opt-in via USE_MOCK. Live model performance and agricultural accuracy remain unverified.
+
+## Advice lifecycle
+
+On the Question Details screen, AI first advice and expert responses have separate timestamps and local SQLite rows. A received expert response takes precedence if the guidance differs. When AI advice is withheld, the app explains expert review in the selected language. The expert dashboard shows the original report, an extractive AI context marked for verification, missing facts, referenced sections, safety, grounding and delivery. Photos are for human inspection. Only the expert API returns context. A received first answer leaves the case open.
+
+The 11 Flutter tests passed locally. The Android emulator retained a pending question across a cold restart in airplane mode. Reconnection triggered sync, and a reply submitted in the web dashboard reached the phone. Draft agricultural answers were evaluated only in the isolated backend harness.
